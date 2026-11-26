@@ -1,0 +1,700 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>sarkarhub — Sanskar Sahu | Interactive Preview</title>
+  <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
+  <style>
+    .portfolio-root {
+      --p-bg-primary: #07070d;
+      --p-bg-secondary: #0e0e18;
+      --p-bg-card: rgba(20, 20, 34, 0.78);
+      --p-border-subtle: rgba(255, 255, 255, 0.09);
+      --p-border-glow: rgba(0, 245, 212, 0.45);
+      --p-text-primary: #f5f7ff;
+      --p-text-secondary: #a6adc8;
+      --p-text-muted: #707894;
+      --p-cyan: #00f5d4;
+      --p-violet: #9b5de5;
+      --p-pink: #ff007f;
+      --p-amber: #ffbe0b;
+      --p-gradient-main: linear-gradient(135deg, #00f5d4, #9b5de5 50%, #ff007f);
+      --p-gradient-btn: linear-gradient(135deg, #00f5d4, #7b2cbf);
+      --p-font-display: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      --p-font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+      background-color: var(--p-bg-primary);
+      color: var(--p-text-primary);
+      line-height: 1.65;
+      overflow-x: hidden;
+      min-height: 100vh;
+    }
+
+    .portfolio-root *,
+    .portfolio-root *::before,
+    .portfolio-root *::after {
+      box-sizing: border-box;
+    }
+
+    .p-container {
+      width: min(1100px, 92%);
+      margin-inline: auto;
+    }
+
+    .p-toast {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      background: rgba(15, 15, 26, 0.96);
+      border: 1px solid var(--p-cyan);
+      color: var(--p-text-primary);
+      padding: 12px 18px;
+      border-radius: 10px;
+      font-size: 0.9rem;
+      font-weight: 500;
+      box-shadow: 0 12px 32px rgba(0, 245, 212, 0.22);
+      transform: translateY(20px);
+      opacity: 0;
+      pointer-events: none;
+      transition: 0.25s ease;
+      z-index: 999;
+    }
+
+    .p-toast.show {
+      transform: translateY(0);
+      opacity: 1;
+    }
+
+    .gradient-text {
+      background: var(--p-gradient-main);
+      background-size: 200% auto;
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      animation: shimmer 6s linear infinite;
+    }
+
+    @keyframes shimmer {
+      to { background-position: 200% center; }
+    }
+
+    .p-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 12px 24px;
+      border-radius: 999px;
+      font-weight: 600;
+      font-size: 0.95rem;
+      cursor: pointer;
+      border: none;
+      transition: 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+      text-decoration: none;
+    }
+
+    .p-btn-sm { padding: 8px 16px; font-size: 0.85rem; }
+
+    .p-btn-primary {
+      background: var(--p-gradient-btn);
+      color: #05050a;
+      font-weight: 700;
+      box-shadow: 0 8px 28px rgba(0, 245, 212, 0.28);
+    }
+    .p-btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 12px 36px rgba(0, 245, 212, 0.42);
+    }
+
+    .p-btn-secondary {
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--p-text-primary);
+      border: 1px solid var(--p-border-subtle);
+    }
+    .p-btn-secondary:hover {
+      background: rgba(255, 255, 255, 0.12);
+      border-color: var(--p-cyan);
+    }
+
+    .p-btn-outline {
+      background: transparent;
+      color: var(--p-cyan);
+      border: 1.5px solid var(--p-cyan);
+    }
+    .p-btn-outline:hover {
+      background: var(--p-cyan);
+      color: #05050a;
+    }
+
+    /* Navbar */
+    .p-navbar {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      padding: 14px 0;
+      background: rgba(7, 7, 13, 0.85);
+      backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--p-border-subtle);
+    }
+
+    .p-brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 800;
+      font-size: 1.3rem;
+      color: var(--p-text-primary);
+      text-decoration: none;
+    }
+
+    .p-brand-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--p-gradient-main);
+      box-shadow: 0 0 12px var(--p-cyan);
+    }
+
+    .p-nav-link {
+      font-size: 0.92rem;
+      font-weight: 500;
+      color: var(--p-text-secondary);
+      text-decoration: none;
+      transition: color 0.2s ease;
+    }
+    .p-nav-link:hover { color: var(--p-cyan); }
+
+    /* Hero */
+    .p-hero {
+      position: relative;
+      padding: 86px 0 76px;
+      overflow: hidden;
+    }
+
+    #neuralBg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
+    }
+
+    .p-orb {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(90px);
+      opacity: 0.35;
+      z-index: 0;
+      pointer-events: none;
+    }
+    .p-orb-1 { width: 380px; height: 380px; background: var(--p-violet); top: -80px; right: -80px; }
+    .p-orb-2 { width: 320px; height: 320px; background: var(--p-pink); bottom: -80px; left: -60px; }
+
+    .p-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 7px 15px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(0, 245, 212, 0.3);
+      font-family: var(--p-font-mono);
+      font-size: 0.8rem;
+      color: var(--p-cyan);
+      margin-bottom: 20px;
+    }
+
+    .pulse-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--p-cyan);
+      animation: pulse 2s infinite;
+    }
+    @keyframes pulse {
+      0% { box-shadow: 0 0 0 0 rgba(0, 245, 212, 0.7); }
+      70% { box-shadow: 0 0 0 10px rgba(0, 245, 212, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(0, 245, 212, 0); }
+    }
+
+    .p-card {
+      background: var(--p-bg-card);
+      border: 1px solid var(--p-border-subtle);
+      border-radius: 16px;
+      transition: 0.3s ease;
+    }
+    .p-card:hover {
+      border-color: var(--p-border-glow);
+      transform: translateY(-4px);
+    }
+
+    .p-section { padding: 76px 0; }
+    .p-section-alt {
+      background: var(--p-bg-secondary);
+      border-top: 1px solid var(--p-border-subtle);
+      border-bottom: 1px solid var(--p-border-subtle);
+    }
+
+    .p-tag {
+      display: inline-block;
+      font-family: var(--p-font-mono);
+      font-size: 0.78rem;
+      font-weight: 600;
+      letter-spacing: 0.12em;
+      color: var(--p-cyan);
+      margin-bottom: 8px;
+    }
+
+    .filter-btn {
+      padding: 8px 16px;
+      border-radius: 999px;
+      border: 1px solid var(--p-border-subtle);
+      background: rgba(255, 255, 255, 0.04);
+      color: var(--p-text-secondary);
+      font-size: 0.86rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: 0.25s ease;
+    }
+    .filter-btn.active,
+    .filter-btn:hover {
+      background: var(--p-cyan);
+      color: #05050a;
+      border-color: var(--p-cyan);
+    }
+
+    .project-card.hidden { display: none; }
+
+    .banner-1 { background: linear-gradient(135deg, #0f2027, #203a43, #00f5d4); }
+    .banner-2 { background: linear-gradient(135deg, #1a0b2e, #6b21a8, #ff007f); }
+    .banner-3 { background: linear-gradient(135deg, #160f29, #3b82f6, #00f5d4); }
+    .banner-4 { background: linear-gradient(135deg, #2a0a18, #9d174d, #ffbe0b); }
+  </style>
+</head>
+<body class="bg-[var(--background)] m-0 p-0">
+  <div class="portfolio-root">
+    <div class="p-toast" id="toast" role="status" aria-live="polite"></div>
+
+    <!-- NAVBAR -->
+    <header class="p-navbar">
+      <div class="p-container flex items-center justify-between gap-4">
+        <a href="#hero" class="p-brand">
+          <span class="p-brand-dot"></span>
+          <span>sarkar<span style="color:#00f5d4;">hub</span></span>
+        </a>
+        <nav class="hidden md:flex items-center gap-6">
+          <a href="#about" class="p-nav-link">About</a>
+          <a href="#skills" class="p-nav-link">Skills</a>
+          <a href="#projects" class="p-nav-link">Projects</a>
+          <a href="#journey" class="p-nav-link">Journey</a>
+          <a href="#contact" class="p-nav-link">Contact</a>
+          <span class="p-btn p-btn-sm p-btn-outline">Resume</span>
+        </nav>
+      </div>
+    </header>
+
+    <!-- HERO -->
+    <section class="p-hero" id="hero">
+      <canvas id="neuralBg" aria-hidden="true"></canvas>
+      <div class="p-orb p-orb-1"></div>
+      <div class="p-orb p-orb-2"></div>
+
+      <div class="p-container relative z-10">
+        <div class="p-badge">
+          <span class="pulse-dot"></span>
+          <span>Open to AI/ML Internships &amp; Collaborations</span>
+        </div>
+
+        <h1 class="text-4xl sm:text-6xl font-extrabold tracking-tight leading-tight mb-4">
+          Hi, I'm <span class="gradient-text">Sanskar Sahu</span>
+        </h1>
+
+        <p class="font-mono text-base sm:text-xl mb-4" style="color:#f5f7ff;">
+          CS Undergrad &bull; <span id="typedRole" style="color:#ffbe0b; font-weight:600;">AI &amp; Machine Learning Student</span><span style="color:#00f5d4;">|</span>
+        </p>
+
+        <p class="text-base sm:text-lg max-w-2xl mb-8" style="color:#a6adc8;">
+          Building intelligent systems at the intersection of Deep Learning, Computer Vision, and Generative AI. Turning complex data and research ideas into real-world applications.
+        </p>
+
+        <div class="flex flex-wrap gap-3 mb-10">
+          <a href="#projects" class="p-btn p-btn-primary">Explore Projects &rarr;</a>
+          <a href="#contact" class="p-btn p-btn-secondary">Let's Connect</a>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 max-w-xl">
+          <div class="p-card p-4">
+            <span class="block text-2xl font-extrabold" style="color:#00f5d4;">10+</span>
+            <span class="text-xs" style="color:#a6adc8;">ML &amp; CS Projects</span>
+          </div>
+          <div class="p-card p-4">
+            <span class="block text-2xl font-extrabold" style="color:#00f5d4;">8.8+</span>
+            <span class="text-xs" style="color:#a6adc8;">CGPA (Edit Yours)</span>
+          </div>
+          <div class="p-card p-4">
+            <span class="block text-2xl font-extrabold" style="color:#00f5d4;">5+</span>
+            <span class="text-xs" style="color:#a6adc8;">Hackathons &amp; Certs</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ABOUT -->
+    <section class="p-section" id="about">
+      <div class="p-container">
+        <span class="p-tag">01 // WHO I AM</span>
+        <h2 class="text-3xl sm:text-4xl font-extrabold mb-10">Driven by Curiosity, <span class="gradient-text">Powered by Code</span></h2>
+
+        <div class="grid grid-cols-1 md:grid-cols-12 gap-10 items-center">
+          <div class="md:col-span-5">
+            <div class="p-1 rounded-3xl" style="background:linear-gradient(135deg,#00f5d4,#9b5de5,#ff007f);">
+              <div class="rounded-[21px] p-8 flex flex-col items-center justify-center text-center min-h-[280px]" style="background:#10101c;">
+                <div class="w-28 h-28 rounded-full flex items-center justify-center text-4xl font-extrabold mb-4" style="border:2px solid #00f5d4; background:linear-gradient(135deg,rgba(0,245,212,0.18),rgba(255,0,127,0.18));">
+                  SS
+                </div>
+                <p class="text-xs" style="color:#a6adc8;">Add your photo in <code style="color:#00f5d4;">assets/profile.jpg</code></p>
+              </div>
+            </div>
+          </div>
+
+          <div class="md:col-span-7 space-y-4">
+            <p class="text-lg font-medium">
+              I'm <strong>Sanskar Sahu</strong>, a Computer Science student specializing in <strong>Artificial Intelligence &amp; Machine Learning</strong>.
+            </p>
+            <p class="text-sm sm:text-base" style="color:#a6adc8;">
+              My journey in tech began with a fascination for how machines learn from patterns and make decisions. Today, I focus on training neural networks, exploring Large Language Models (LLMs), and crafting end-to-end AI products with clean software engineering practices.
+            </p>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-3">
+              <div class="p-card p-3.5">
+                <span class="block font-mono text-xs uppercase" style="color:#707894;">Degree</span>
+                <span class="font-semibold text-sm">B.Tech in CS (AI &amp; ML)</span>
+              </div>
+              <div class="p-card p-3.5">
+                <span class="block font-mono text-xs uppercase" style="color:#707894;">University</span>
+                <span class="font-semibold text-sm">Your University Name</span>
+              </div>
+              <div class="p-card p-3.5">
+                <span class="block font-mono text-xs uppercase" style="color:#707894;">Location</span>
+                <span class="font-semibold text-sm">Your City, India</span>
+              </div>
+              <div class="p-card p-3.5">
+                <span class="block font-mono text-xs uppercase" style="color:#707894;">Focus</span>
+                <span class="font-semibold text-sm">Deep Learning, NLP &amp; CV</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SKILLS -->
+    <section class="p-section p-section-alt" id="skills">
+      <div class="p-container">
+        <span class="p-tag">02 // TECH ARSENAL</span>
+        <h2 class="text-3xl sm:text-4xl font-extrabold mb-10">Skills &amp; <span class="gradient-text">Technologies</span></h2>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <div class="p-card p-6">
+            <h3 class="text-xl font-bold mb-2" style="color:#00f5d4;">AI &amp; Machine Learning</h3>
+            <p class="text-sm mb-4" style="color:#a6adc8;">Model architecture, fine-tuning, computer vision, and RAG pipelines.</p>
+            <div class="flex flex-wrap gap-2">
+              <span class="font-mono text-xs px-3 py-1 rounded-full border border-white/10 bg-white/5">PyTorch</span>
+              <span class="font-mono text-xs px-3 py-1 rounded-full border border-white/10 bg-white/5">TensorFlow</span>
+              <span class="font-mono text-xs px-3 py-1 rounded-full border border-white/10 bg-white/5">Scikit-Learn</span>
+              <span class="font-mono text-xs px-3 py-1 rounded-full border border-white/10 bg-white/5">Hugging Face</span>
+              <span class="font-mono text-xs px-3 py-1 rounded-full border border-white/10 bg-white/5">OpenCV</span>
+              <span class="font-mono text-xs px-3 py-1 rounded-full border border-white/10 bg-white/5">LangChain</span>
+            </div>
+          </div>
+
+          <div class="p-card p-6">
+            <h3 class="text-xl font-bold mb-2" style="color:#ff007f;">Languages &amp; Core CS</h3>
+            <p class="text-sm mb-4" style="color:#a6adc8;">Strong foundation in DSA, OOP, and scientific computing.</p>
+            <div class="flex flex-wrap gap-2">
+              <span class="font-mono text-xs px-3 py-1 rounded-full border border-white/10 bg-white/5">Python</span>
+              <span class="font-mono text-xs px-3 py-1 rounded-full border border-white/10 bg-white/5">C++</span>
+              <span class="font-mono text-xs px-3 py-1 rounded-full border border-white/10 bg-white/5">Java</span>
+              <span class="font-mono text-xs px-3 py-1 rounded-full border border-white/10 bg-white/5">SQL</span>
+              <span class="font-mono text-xs px-3 py-1 rounded-full border border-white/10 bg-white/5">JavaScript</span>
+              <span class="font-mono text-xs px-3 py-1 rounded-full border border-white/10 bg-white/5">DSA</span>
+            </div>
+          </div>
+
+          <div class="p-card p-6">
+            <h3 class="text-xl font-bold mb-2" style="color:#c084fc;">Data Science &amp; Analytics</h3>
+            <p class="text-sm mb-4" style="color:#a6adc8;">Data wrangling, feature engineering, and visual storytelling.</p>
+            <div class="flex flex-wrap gap-2">
+              <span class="font-mono text-xs px-3 py-1 rounded-full border border-white/10 bg-white/5">NumPy</span>
+              <span class="font-mono text-xs px-3 py-1 rounded-full border border-white/10 bg-white/5">Pandas</span>
+              <span class="font-mono text-xs px-3 py-1 rounded-full border border-white/10 bg-white/5">Matplotlib</span>
+              <span class="font-mono text-xs px-3 py-1 rounded-full border border-white/10 bg-white/5">Seaborn</span>
+              <span class="font-mono text-xs px-3 py-1 rounded-full border border-white/10 bg-white/5">Jupyter</span>
+            </div>
+          </div>
+
+          <div class="p-card p-6">
+            <h3 class="text-xl font-bold mb-2" style="color:#ffbe0b;">Deployment &amp; Web Dev</h3>
+            <p class="text-sm mb-4" style="color:#a6adc8;">Turning ML notebooks into interactive APIs and full-stack apps.</p>
+            <div class="flex flex-wrap gap-2">
+              <span class="font-mono text-xs px-3 py-1 rounded-full border border-white/10 bg-white/5">FastAPI</span>
+              <span class="font-mono text-xs px-3 py-1 rounded-full border border-white/10 bg-white/5">Streamlit</span>
+              <span class="font-mono text-xs px-3 py-1 rounded-full border border-white/10 bg-white/5">Flask</span>
+              <span class="font-mono text-xs px-3 py-1 rounded-full border border-white/10 bg-white/5">HTML &amp; CSS</span>
+              <span class="font-mono text-xs px-3 py-1 rounded-full border border-white/10 bg-white/5">Git &amp; GitHub</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PROJECTS -->
+    <section class="p-section" id="projects">
+      <div class="p-container">
+        <span class="p-tag">03 // SELECTED WORK</span>
+        <h2 class="text-3xl sm:text-4xl font-extrabold mb-6">Featured <span class="gradient-text">Projects</span></h2>
+
+        <div class="flex flex-wrap gap-2.5 mb-8">
+          <button class="filter-btn active" data-filter="all">All</button>
+          <button class="filter-btn" data-filter="dl">Deep Learning</button>
+          <button class="filter-btn" data-filter="nlp">NLP &amp; GenAI</button>
+          <button class="filter-btn" data-filter="cv">Computer Vision</button>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <article class="p-card overflow-hidden project-card" data-category="nlp">
+            <div class="banner-1 h-28 p-5 flex justify-between items-start">
+              <span class="font-mono text-xs px-3 py-1 rounded-full bg-black/70 text-white">NLP / GenAI</span>
+              <span class="text-3xl font-extrabold text-white/25">01</span>
+            </div>
+            <div class="p-6">
+              <h3 class="text-xl font-bold mb-2">CampusRAG — AI Study Assistant</h3>
+              <p class="text-sm mb-4" style="color:#a6adc8;">Retrieval-Augmented Generation chatbot indexing lecture PDFs with vector embeddings for instant citations.</p>
+              <div class="flex flex-wrap gap-2">
+                <span class="font-mono text-xs px-2.5 py-1 rounded bg-white/5" style="color:#00f5d4;">Python</span>
+                <span class="font-mono text-xs px-2.5 py-1 rounded bg-white/5" style="color:#00f5d4;">LangChain</span>
+                <span class="font-mono text-xs px-2.5 py-1 rounded bg-white/5" style="color:#00f5d4;">FAISS</span>
+              </div>
+            </div>
+          </article>
+
+          <article class="p-card overflow-hidden project-card" data-category="cv">
+            <div class="banner-2 h-28 p-5 flex justify-between items-start">
+              <span class="font-mono text-xs px-3 py-1 rounded-full bg-black/70 text-white">Computer Vision</span>
+              <span class="text-3xl font-extrabold text-white/25">02</span>
+            </div>
+            <div class="p-6">
+              <h3 class="text-xl font-bold mb-2">VisionGuard — Real-Time Sign Detector</h3>
+              <p class="text-sm mb-4" style="color:#a6adc8;">Real-time hand gesture and sign language recognition using MediaPipe landmarks and PyTorch at 30+ FPS.</p>
+              <div class="flex flex-wrap gap-2">
+                <span class="font-mono text-xs px-2.5 py-1 rounded bg-white/5" style="color:#00f5d4;">PyTorch</span>
+                <span class="font-mono text-xs px-2.5 py-1 rounded bg-white/5" style="color:#00f5d4;">OpenCV</span>
+                <span class="font-mono text-xs px-2.5 py-1 rounded bg-white/5" style="color:#00f5d4;">MediaPipe</span>
+              </div>
+            </div>
+          </article>
+
+          <article class="p-card overflow-hidden project-card" data-category="dl">
+            <div class="banner-3 h-28 p-5 flex justify-between items-start">
+              <span class="font-mono text-xs px-3 py-1 rounded-full bg-black/70 text-white">Deep Learning</span>
+              <span class="text-3xl font-extrabold text-white/25">03</span>
+            </div>
+            <div class="p-6">
+              <h3 class="text-xl font-bold mb-2">MedScan CNN — Diagnostic Classifier</h3>
+              <p class="text-sm mb-4" style="color:#a6adc8;">Transfer-learning medical image classifier using ResNet50 and Grad-CAM heatmaps for explainable predictions.</p>
+              <div class="flex flex-wrap gap-2">
+                <span class="font-mono text-xs px-2.5 py-1 rounded bg-white/5" style="color:#00f5d4;">TensorFlow</span>
+                <span class="font-mono text-xs px-2.5 py-1 rounded bg-white/5" style="color:#00f5d4;">ResNet50</span>
+                <span class="font-mono text-xs px-2.5 py-1 rounded bg-white/5" style="color:#00f5d4;">Grad-CAM</span>
+              </div>
+            </div>
+          </article>
+
+          <article class="p-card overflow-hidden project-card" data-category="dl">
+            <div class="banner-4 h-28 p-5 flex justify-between items-start">
+              <span class="font-mono text-xs px-3 py-1 rounded-full bg-black/70 text-white">ML &amp; Analytics</span>
+              <span class="text-3xl font-extrabold text-white/25">04</span>
+            </div>
+            <div class="p-6">
+              <h3 class="text-xl font-bold mb-2">PulsePredict — Churn &amp; Risk Engine</h3>
+              <p class="text-sm mb-4" style="color:#a6adc8;">End-to-end pipeline comparing XGBoost, LightGBM, and Random Forest with SHAP explainability.</p>
+              <div class="flex flex-wrap gap-2">
+                <span class="font-mono text-xs px-2.5 py-1 rounded bg-white/5" style="color:#00f5d4;">Scikit-Learn</span>
+                <span class="font-mono text-xs px-2.5 py-1 rounded bg-white/5" style="color:#00f5d4;">XGBoost</span>
+                <span class="font-mono text-xs px-2.5 py-1 rounded bg-white/5" style="color:#00f5d4;">SHAP</span>
+              </div>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- JOURNEY -->
+    <section class="p-section p-section-alt" id="journey">
+      <div class="p-container">
+        <span class="p-tag">04 // TIMELINE</span>
+        <h2 class="text-3xl sm:text-4xl font-extrabold mb-10">Education &amp; <span class="gradient-text">Experience</span></h2>
+
+        <div class="space-y-5 max-w-3xl pl-6 border-l-2" style="border-color:#9b5de5;">
+          <div class="p-card p-5">
+            <span class="font-mono text-xs" style="color:#ffbe0b;">2023 &ndash; 2027 (Expected)</span>
+            <h3 class="text-lg font-bold mt-1">B.Tech in Computer Science (AI &amp; ML)</h3>
+            <p class="text-sm font-semibold mb-1" style="color:#00f5d4;">Your University / Institute Name</p>
+            <p class="text-sm" style="color:#a6adc8;">Machine Learning, Deep Learning, Data Structures &amp; Algorithms, Linear Algebra, Probability &amp; Statistics.</p>
+          </div>
+          <div class="p-card p-5">
+            <span class="font-mono text-xs" style="color:#ffbe0b;">2024 &ndash; Present</span>
+            <h3 class="text-lg font-bold mt-1">Core Member — AI &amp; Coding Club</h3>
+            <p class="text-sm font-semibold mb-1" style="color:#00f5d4;">Campus Tech Society</p>
+            <p class="text-sm" style="color:#a6adc8;">Mentored peers in Python &amp; ML workshops, organized hackathons, and built student-led AI projects.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- CONTACT -->
+    <section class="p-section" id="contact">
+      <div class="p-container">
+        <span class="p-tag">05 // GET IN TOUCH</span>
+        <h2 class="text-3xl sm:text-4xl font-extrabold mb-8">Let's Build Something <span class="gradient-text">Intelligent</span></h2>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+          <div class="space-y-4">
+            <div class="p-card p-6">
+              <h3 class="font-bold text-lg mb-2">Direct Contact</h3>
+              <p class="font-mono text-sm mb-4" id="emailText" style="color:#00f5d4;">sanskar.sahu@example.com</p>
+              <button type="button" class="p-btn p-btn-sm p-btn-secondary" id="copyEmailBtn">Copy Email</button>
+            </div>
+            <div class="grid grid-cols-2 gap-3">
+              <div class="p-card p-4">
+                <span class="block font-bold text-sm">GitHub</span>
+                <span class="font-mono text-xs" style="color:#a6adc8;">@sarkarhub</span>
+              </div>
+              <div class="p-card p-4">
+                <span class="block font-bold text-sm">LinkedIn</span>
+                <span class="font-mono text-xs" style="color:#a6adc8;">in/sanskar-sahu</span>
+              </div>
+            </div>
+          </div>
+
+          <form class="p-card p-6 space-y-4" id="contactForm">
+            <div>
+              <label class="block text-xs font-semibold mb-1.5" style="color:#a6adc8;">Your Name</label>
+              <input type="text" required placeholder="Jane Doe" class="w-full rounded-lg px-3.5 py-2.5 text-sm border border-white/10 bg-black/40 text-white outline-none focus:border-[#00f5d4]" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold mb-1.5" style="color:#a6adc8;">Message</label>
+              <textarea rows="3" required placeholder="Tell me about your project or opportunity..." class="w-full rounded-lg px-3.5 py-2.5 text-sm border border-white/10 bg-black/40 text-white outline-none focus:border-[#00f5d4]"></textarea>
+            </div>
+            <button type="submit" class="p-btn p-btn-primary w-full">Send Message</button>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <footer class="py-7 border-t border-white/10">
+      <div class="p-container flex justify-between items-center text-sm" style="color:#a6adc8;">
+        <p>&copy; 2026 <strong>sarkarhub</strong> &bull; Sanskar Sahu</p>
+        <a href="#hero" style="color:#00f5d4; font-weight:600;">Back to top &uarr;</a>
+      </div>
+    </footer>
+  </div>
+
+  <script>
+    // Rotating Roles
+    (function () {
+      const target = document.getElementById('typedRole');
+      const roles = ['AI & Machine Learning Student', 'Deep Learning Explorer', 'Computer Vision Builder', 'GenAI & LLM Enthusiast'];
+      let r = 0, c = roles[0].length, del = false;
+      function tick() {
+        const cur = roles[r];
+        c += del ? -1 : 1;
+        target.textContent = cur.slice(0, c);
+        let d = del ? 40 : 75;
+        if (!del && c === cur.length) { d = 1700; del = true; }
+        else if (del && c === 0) { del = false; r = (r + 1) % roles.length; d = 300; }
+        setTimeout(tick, d);
+      }
+      setTimeout(() => { del = true; tick(); }, 1500);
+    })();
+
+    // Project Filters
+    document.querySelectorAll('.filter-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const filter = btn.dataset.filter;
+        document.querySelectorAll('.filter-btn').forEach((b) => b.classList.remove('active'));
+        btn.classList.add('active');
+        document.querySelectorAll('.project-card').forEach((card) => {
+          card.classList.toggle('hidden', !(filter === 'all' || card.dataset.category === filter));
+        });
+      });
+    });
+
+    // Toast + Copy + Form
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.add('show');
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(() => t.classList.remove('show'), 2800);
+    }
+
+    document.getElementById('copyEmailBtn').addEventListener('click', async () => {
+      const email = document.getElementById('emailText').textContent.trim();
+      try { await navigator.clipboard.writeText(email); } catch {}
+      showToast('Copied ' + email);
+    });
+
+    document.getElementById('contactForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      showToast('Preview mode: form validated! Edit email in index.html.');
+      e.target.reset();
+    });
+
+    // Neural Canvas
+    (function () {
+      const canvas = document.getElementById('neuralBg');
+      const ctx = canvas.getContext('2d');
+      let w = 0, h = 0, nodes = [];
+      function resize() {
+        w = canvas.width = canvas.offsetWidth;
+        h = canvas.height = canvas.offsetHeight;
+        const count = Math.min(54, Math.max(24, Math.floor((w * h) / 18000)));
+        nodes = Array.from({ length: count }, () => ({
+          x: Math.random() * w, y: Math.random() * h,
+          vx: (Math.random() - 0.5) * 0.6, vy: (Math.random() - 0.5) * 0.6,
+          r: Math.random() * 2 + 1.4
+        }));
+      }
+      window.addEventListener('resize', resize);
+      resize();
+      function draw() {
+        ctx.clearRect(0, 0, w, h);
+        for (let i = 0; i < nodes.length; i++) {
+          const a = nodes[i];
+          a.x += a.vx; a.y += a.vy;
+          if (a.x < 0 || a.x > w) a.vx *= -1;
+          if (a.y < 0 || a.y > h) a.vy *= -1;
+          ctx.beginPath();
+          ctx.arc(a.x, a.y, a.r, 0, Math.PI * 2);
+          ctx.fillStyle = 'rgba(0, 245, 212, 0.72)';
+          ctx.fill();
+          for (let j = i + 1; j < nodes.length; j++) {
+            const b = nodes[j];
+            const dist = Math.hypot(a.x - b.x, a.y - b.y);
+            if (dist < 130) {
+              ctx.beginPath();
+              ctx.moveTo(a.x, a.y);
+              ctx.lineTo(b.x, b.y);
+              ctx.strokeStyle = 'rgba(155, 93, 229, ' + ((1 - dist / 130) * 0.32).toFixed(3) + ')';
+              ctx.stroke();
+            }
+          }
+        }
+        requestAnimationFrame(draw);
+      }
+      draw();
+    })();
+  </script>
+</body>
+</html>
